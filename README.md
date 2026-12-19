@@ -1,3 +1,43 @@
+# Open-LeanPrint-PlusTrim
+
+**Open-LeanPrint with page trimming.** This is a fork of [Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint) by Alexander Zarenko. The rest of the app is unchanged; this fork adds a **Trim** step for the pages in the job pool, so you can cut a captured page down to just the artwork before laying it out.
+
+## What is added
+
+Right-click a job in the job pool and choose **Trim...**
+
+- **Crop to a paper size.** Pick a size and the page is cropped to it, measured from a corner of the page you choose (top left, top right, bottom left, bottom right or centre), in portrait or landscape.
+  - ISO: A3, A4, A5, A6, A7, A8, DL
+  - US: Letter, Legal, Tabloid (11 x 17 in), Super B (13 x 19 in), Half Letter
+  - Photo: 4 x 6 in, 5 x 7 in
+- **Or trim by hand.** Type how much to cut from the top, bottom, left and right, in millimetres. The dialog shows the page size before and after.
+- **Copies of each page.** Set 2 and every trimmed page is repeated twice, so a 2-up layout fills with copies of the same artwork instead of leaving the second cell empty.
+- **Reset trim.** Right-click the job and choose **Reset trim** to get the page back exactly as it was captured. Trimming always starts from the original, so trimming twice never compounds.
+- **Vector output stays vector.** The trimmed page is drawn from the original page, not rasterised.
+
+The same trim is applied to every page of the job, and a trimmed job is marked "trimmed" in the pool.
+
+### Example
+
+Two copies of an A5 design that sits in the top-right corner of an A4 capture: add or capture the PDF, right-click it, **Trim...**, set Crop to size to A5, From the to Top right, Copies of each page to 2, click **Trim**, then pick a layout such as 2-up.
+
+## Limits today
+
+- The layout engine still fits each page to its cell, so a trimmed page may be enlarged to fill it. An "actual size, never scale" mode is planned.
+- Paper sizes for the sheet are the original's list. A custom sheet size is planned.
+- A trim belongs to the job in the current session. It is not saved in layout profiles and is lost when the pool is cleared.
+
+## Installing
+
+Download the installer from the [Releases page](https://github.com/crazymrzing-prog/Open-LeanPrint-trim/releases). It installs over the original Open-LeanPrint (same product, version 0.4.3), so you do not need to uninstall first. It is not signed with a publicly trusted certificate, so Windows shows an "unknown publisher" warning: choose More info, then Run anyway.
+
+To build it yourself, use the same scripts as the original (see below).
+
+## Credit and licence
+
+All of the capture, layout and printing work is Alexander Zarenko's, from [Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint). This fork only adds the trim step. It is licensed as the original is: see the LICENSE file in this repository.
+
+---
 <div align="center">
 
 <img src="docs/images/icon.png" width="88" alt="">
