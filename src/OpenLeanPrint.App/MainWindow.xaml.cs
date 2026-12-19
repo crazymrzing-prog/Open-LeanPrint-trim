@@ -315,6 +315,14 @@ public partial class MainWindow : Window
 
     private string? _scaleWarning;
 
+    /// <summary>The red banner over the preview: only while there is a sheet and something does not fit.</summary>
+    private void ShowScaleWarning()
+    {
+        bool show = _scaleWarning is not null && _layout is not null && _jobs.Count > 0;
+        ScaleWarningBanner.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ScaleWarningText.Text = show ? _scaleWarning! : string.Empty;
+    }
+
     /// <summary>The custom width and height boxes only show while "Custom" is the chosen paper.</summary>
     private void UpdateCustomPaperBoxes()
     {
@@ -357,7 +365,7 @@ public partial class MainWindow : Window
         if (tooBig == 0) return null;
 
         string pages = tooBig == 1 ? "1 page is" : $"{tooBig} pages are";
-        return $"{pages} too big for its cell - not scaled";
+        return $"Warning: {pages} bigger than its cell and not scaled. Trim it smaller, use a bigger sheet or fewer per sheet, or tick Scale to fit.";
     }
 
     private void Border_Changed(object sender, RoutedEventArgs e) => _ = RefreshAsync();
@@ -874,7 +882,7 @@ public partial class MainWindow : Window
         double marginMm = ParseNumber(MarginBox.Text, 0);
         double gutter = GutterPoints();
         bool booklet = _booklet;
-        bool actualSize = ActualSizeToggle.IsChecked == true;
+        bool actualSize = ScaleToFitToggle.IsChecked != true;
         bool landscape = LandscapeToggle.IsChecked == true;
         // A new imposer per run: watermark and borders are part of its configuration.
         var imposer = new PdfImposer
@@ -1379,13 +1387,14 @@ public partial class MainWindow : Window
     private string LayoutTag() => _booklet ? "booklet" : $"{_rows}x{_columns}up";
 
     private string LayoutDescription() =>
-        LayoutDescriptionCore() + (_scaleWarning is null ? string.Empty : " - " + _scaleWarning);
+        LayoutDescriptionCore();
 
     private string LayoutDescriptionCore() =>
         _booklet ? $"booklet on {PaperBox.SelectedItem}" : $"{_rows}×{_columns}-up on {PaperBox.SelectedItem}";
 
     private void UpdateControls()
     {
+        ShowScaleWarning();
         bool hasJobs = _jobs.Count > 0;
         bool hasSheets = _imposed is not null && _sheetCount > 0;
         bool hasSelection = JobList.SelectedIndex >= 0;

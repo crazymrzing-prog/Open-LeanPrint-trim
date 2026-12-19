@@ -59,8 +59,8 @@
                          ToolTip="The space between the pages on a sheet. Margin is the border around the outside, gutter is the gap in the middle - with a 1x1 layout it does nothing at all."/>
                 <TextBlock Text="mm" Style="{StaticResource Label}" Margin="4,3,0,3"/>
 
-                <CheckBox x:Name="ActualSizeToggle" Content="Actual size" Click="Border_Changed"
-                          ToolTip="Place every page at its true size in millimetres instead of fitting it to its cell. Nothing is scaled; a page bigger than its cell is reported in the status bar."/>
+                <CheckBox x:Name="ScaleToFitToggle" Content="Scale to fit" Click="Border_Changed"
+                          ToolTip="Off (the default): every page keeps its true size in millimetres and nothing is scaled. On: each page is enlarged or reduced to fill its cell, which is what this program did before."/>
                 <CheckBox x:Name="BorderToggle" Content="Page borders" Click="Border_Changed"
                           ToolTip="Draws a thin frame around every page. Without one, four pages on a sheet with white space between them read as a single crowded page."/>
 
@@ -203,6 +203,13 @@
                         <TextBlock x:Name="PreviewHint" Foreground="#FFD8D8DE" FontSize="14"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Text="The imposed sheet appears here."/>
+
+                        <Border x:Name="ScaleWarningBanner" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                Margin="-28,-28,-28,0" Padding="14,8" Background="#FFC62828"
+                                Visibility="Collapsed">
+                            <TextBlock x:Name="ScaleWarningText" Foreground="White" FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+                        </Border>
                     </Grid>
                 </Border>
 
