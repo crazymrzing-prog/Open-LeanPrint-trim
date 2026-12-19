@@ -38,6 +38,14 @@
 
                 <TextBlock Text="Paper" Style="{StaticResource Label}"/>
                 <ComboBox x:Name="PaperBox" Width="92" SelectionChanged="Paper_Changed"/>
+                <TextBox x:Name="CustomWidthBox" Width="46" Text="210" Visibility="Collapsed"
+                         TextChanged="Debounced_Changed" ToolTip="Custom sheet width in mm"/>
+                <TextBlock x:Name="CustomTimes" Text="x" Style="{StaticResource Label}" Margin="4,3,4,3"
+                           Visibility="Collapsed"/>
+                <TextBox x:Name="CustomHeightBox" Width="46" Text="297" Visibility="Collapsed"
+                         TextChanged="Debounced_Changed" ToolTip="Custom sheet height in mm"/>
+                <CheckBox x:Name="LandscapeToggle" Content="Landscape" Click="Border_Changed"
+                          ToolTip="Turn the sheet sideways. Not used for booklets."/>
 
                 <TextBlock Text="Margin" Style="{StaticResource Label}"
                            ToolTip="The blank border around the whole sheet. Leave 10 mm or more if the sheets are to be stapled or punched."/>
@@ -51,6 +59,8 @@
                          ToolTip="The space between the pages on a sheet. Margin is the border around the outside, gutter is the gap in the middle - with a 1x1 layout it does nothing at all."/>
                 <TextBlock Text="mm" Style="{StaticResource Label}" Margin="4,3,0,3"/>
 
+                <CheckBox x:Name="ActualSizeToggle" Content="Actual size" Click="Border_Changed"
+                          ToolTip="Place every page at its true size in millimetres instead of fitting it to its cell. Nothing is scaled; a page bigger than its cell is reported in the status bar."/>
                 <CheckBox x:Name="BorderToggle" Content="Page borders" Click="Border_Changed"
                           ToolTip="Draws a thin frame around every page. Without one, four pages on a sheet with white space between them read as a single crowded page."/>
 

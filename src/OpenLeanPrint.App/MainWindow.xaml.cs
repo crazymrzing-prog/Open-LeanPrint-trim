@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     /// <summary>Resolution the printer path rasterises at.</summary>
     private const int PrintDpi = 200;
 
-    private static readonly string[] Papers = { "A4", "A5", "A3", "A6", "Letter", "Legal", "Tabloid" };
+    private static readonly string[] Papers = { "A4", "A5", "A3", "A6", "Letter", "Legal", "Tabloid", "Custom" };
 
     /// <summary>One entry in the "Sides" box; ToString is what the box shows.</summary>
     private sealed record DuplexChoice(string Label, DuplexMode Mode)
@@ -312,6 +312,53 @@ public partial class MainWindow : Window
     // ---------- collecting captured jobs ----------
 
     private void Collect_Click(object sender, RoutedEventArgs e) => SetCollecting(CollectToggle.IsChecked == true);
+
+    private string? _scaleWarning;
+
+    /// <summary>The custom width and height boxes only show while "Custom" is the chosen paper.</summary>
+    private void UpdateCustomPaperBoxes()
+    {
+        if (CustomWidthBox is null) return;
+        var show = (PaperBox.SelectedItem as string) == "Custom" ? Visibility.Visible : Visibility.Collapsed;
+        CustomWidthBox.Visibility = show;
+        CustomTimes.Visibility = show;
+        CustomHeightBox.Visibility = show;
+    }
+
+    /// <summary>The sheet size in force: a named paper, or the typed width and height in mm.</summary>
+    private PtSize CurrentPaper()
+    {
+        string name = (string)PaperBox.SelectedItem;
+        if (name == "Custom")
+        {
+            double width = Math.Max(20, ParseNumber(CustomWidthBox.Text, 210));
+            double height = Math.Max(20, ParseNumber(CustomHeightBox.Text, 297));
+            return new PtSize(PointsFromMm(width), PointsFromMm(height));
+        }
+        return PaperSizes.ByName(name) ?? PaperSizes.A4;
+    }
+
+    /// <summary>
+    /// With actual size on, nothing is shrunk to fit. A page bigger than its cell is
+    /// drawn at full size anyway, so say so instead of letting it overlap quietly.
+    /// </summary>
+    private static string? OversizeWarning(ImpositionResult layout, double marginMm, double gutter, int rows, int columns)
+    {
+        if (layout.Sheets.Count == 0) return null;
+
+        var sheet = layout.Sheets[0].Size;
+        double margin = PointsFromMm(marginMm);
+        double cellWidth = (sheet.Width - 2 * margin - (columns - 1) * gutter) / columns;
+        double cellHeight = (sheet.Height - 2 * margin - (rows - 1) * gutter) / rows;
+
+        int tooBig = layout.Sheets
+            .SelectMany(s => s.Pages)
+            .Count(p => p.DestRect.Width > cellWidth + 1 || p.DestRect.Height > cellHeight + 1);
+        if (tooBig == 0) return null;
+
+        string pages = tooBig == 1 ? "1 page is" : $"{tooBig} pages are";
+        return $"{pages} bigger than its space and not scaled - use a bigger sheet, fewer per sheet, or trim smaller";
+    }
 
     private void Border_Changed(object sender, RoutedEventArgs e) => _ = RefreshAsync();
 
@@ -773,6 +820,12 @@ public partial class MainWindow : Window
 
     private void Paper_Changed(object sender, SelectionChangedEventArgs e)
     {
+        UpdateCustomPaperBoxes();
+        PaperChangedCore(sender, e);
+    }
+
+    private void PaperChangedCore(object sender, SelectionChangedEventArgs e)
+    {
         if (!IsLoaded) return;
         _ = RefreshAsync();
     }
@@ -817,10 +870,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        var paper = PaperSizes.ByName((string)PaperBox.SelectedItem) ?? PaperSizes.A4;
+        var paper = CurrentPaper();
         double marginMm = ParseNumber(MarginBox.Text, 0);
         double gutter = GutterPoints();
         bool booklet = _booklet;
+        bool actualSize = ActualSizeToggle.IsChecked == true;
+        bool landscape = LandscapeToggle.IsChecked == true;
         // A new imposer per run: watermark and borders are part of its configuration.
         var imposer = new PdfImposer
         {
@@ -835,6 +890,8 @@ public partial class MainWindow : Window
             Margins = PtMargins.UniformMm(marginMm),
             GutterX = gutter,
             GutterY = gutter,
+            ScaleMode = actualSize ? ScaleMode.ActualSize : ScaleMode.Fit,
+            Orientation = landscape ? SheetOrientation.Landscape : SheetOrientation.AsIs,
         };
 
         StatusText.Text = "Imposing…";
@@ -862,6 +919,7 @@ public partial class MainWindow : Window
             _imposed = imposed;
             _sheetCount = sheets;
             _layout = layout;
+            _scaleWarning = actualSize && !booklet ? OversizeWarning(layout, marginMm, gutter, _rows, _columns) : null;
             _sheetIndex = Math.Clamp(_sheetIndex, 0, Math.Max(0, sheets - 1));
             await ShowSheetAsync(token);
         }
@@ -1321,6 +1379,9 @@ public partial class MainWindow : Window
     private string LayoutTag() => _booklet ? "booklet" : $"{_rows}x{_columns}up";
 
     private string LayoutDescription() =>
+        LayoutDescriptionCore() + (_scaleWarning is null ? string.Empty : " - " + _scaleWarning);
+
+    private string LayoutDescriptionCore() =>
         _booklet ? $"booklet on {PaperBox.SelectedItem}" : $"{_rows}×{_columns}-up on {PaperBox.SelectedItem}";
 
     private void UpdateControls()
