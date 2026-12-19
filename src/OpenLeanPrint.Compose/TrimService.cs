@@ -1,4 +1,4 @@
-﻿using PdfSharpCore.Drawing;
+using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf;
 
 namespace OpenLeanPrint.Compose;
@@ -51,5 +51,47 @@ public static class TrimService
             }
         }
         doc.Save(outputPdf);
+    }
+
+    /// <summary>Size in mm of one page of an in-memory PDF.</summary>
+    public static (double WidthMm, double HeightMm) PageSizeMm(byte[] pdf, int pageIndex)
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), "olp-size-" + Guid.NewGuid().ToString("N") + ".pdf");
+        File.WriteAllBytes(tmp, pdf);
+        try
+        {
+            using var form = XPdfForm.FromFile(tmp);
+            form.PageIndex = pageIndex;
+            return (Mm(form.PointWidth), Mm(form.PointHeight));
+        }
+        finally { TryDelete(tmp); }
+    }
+
+    /// <summary>Trims an in-memory PDF and returns the new PDF bytes plus its page count.</summary>
+    public static byte[] TrimBytes(byte[] pdf, Func<int, TrimMm> trimForPage,
+                                   int copiesPerPage, out int pageCount)
+    {
+        var id = Guid.NewGuid().ToString("N");
+        var src = Path.Combine(Path.GetTempPath(), "olp-trim-src-" + id + ".pdf");
+        var dst = Path.Combine(Path.GetTempPath(), "olp-trim-out-" + id + ".pdf");
+        File.WriteAllBytes(src, pdf);
+        try
+        {
+            Trim(src, dst, trimForPage, copiesPerPage);
+            var bytes = File.ReadAllBytes(dst);
+            using (var form = XPdfForm.FromFile(dst))
+                pageCount = form.PageCount;
+            return bytes;
+        }
+        finally
+        {
+            TryDelete(src);
+            TryDelete(dst);
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { File.Delete(path); } catch { /* temp file; Windows cleans it up eventually */ }
     }
 }

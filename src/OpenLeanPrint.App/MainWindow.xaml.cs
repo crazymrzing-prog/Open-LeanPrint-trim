@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
@@ -587,6 +587,53 @@ public partial class MainWindow : Window
         PagesBox.Text = string.Empty;
         _suppressPagesEdit = false;
 
+        _ = RefreshAsync();
+    }
+
+    /// <summary>
+    /// Asks how much to cut from each edge, then swaps the selected job's PDF for
+    /// a trimmed copy. The original stays inside the job, so "Reset trim" is exact.
+    /// </summary>
+    private void TrimJob_Click(object sender, RoutedEventArgs e)
+    {
+        if (JobList.SelectedItem is not JobItem job) return;
+
+        var dialog = new TrimDialog(job.OriginalPdf) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            var amount = dialog.Trim;
+            // Always trim from the original, so trimming twice never compounds.
+            byte[] trimmed = TrimService.TrimBytes(
+                job.OriginalPdf, _ => amount, dialog.CopiesPerPage, out int pageCount);
+            job.ApplyTrimmed(trimmed, pageCount);
+
+            _suppressPagesEdit = true;
+            PagesBox.Text = string.Empty;
+            _suppressPagesEdit = false;
+
+            _sheetIndex = 0;
+            _ = RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Could not trim", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    /// <summary>Puts the selected job back to the PDF exactly as it was captured.</summary>
+    private void ResetTrim_Click(object sender, RoutedEventArgs e)
+    {
+        if (JobList.SelectedItem is not JobItem job || !job.IsTrimmed) return;
+
+        job.ResetTrim();
+
+        _suppressPagesEdit = true;
+        PagesBox.Text = string.Empty;
+        _suppressPagesEdit = false;
+
+        _sheetIndex = 0;
         _ = RefreshAsync();
     }
 
