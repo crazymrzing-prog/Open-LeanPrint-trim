@@ -1,4 +1,4 @@
-namespace OpenLeanPrint.Core.Imposition;
+﻿namespace OpenLeanPrint.Core.Imposition;
 
 /// <summary>
 /// Lays a flat sequence of source pages onto sheets in an N-up grid
@@ -98,7 +98,21 @@ public sealed class NUpImposer
         bool rotate = false;
         var effective = pageSize;
 
-        if (allowRotation && mode != ScaleMode.Stretch)
+        if (allowRotation && mode == ScaleMode.ActualSize)
+        {
+            // Nothing is scaled in this mode, so "which orientation is bigger" says nothing.
+            // Turn the page only when it overflows its cell upright but fits turned.
+            // A point of slack absorbs rounding such as 419.5 against 420.
+            const double slack = 1.0;
+            bool fits = pageSize.Width <= cellW + slack && pageSize.Height <= cellH + slack;
+            bool fitsTurned = pageSize.Height <= cellW + slack && pageSize.Width <= cellH + slack;
+            if (!fits && fitsTurned)
+            {
+                rotate = true;
+                effective = pageSize.Rotated();
+            }
+        }
+        else if (allowRotation && mode != ScaleMode.Stretch)
         {
             double scaleNoRot = FitScale(pageSize, cellW, cellH, mode);
             double scaleRot = FitScale(pageSize.Rotated(), cellW, cellH, mode);

@@ -357,7 +357,7 @@ public partial class MainWindow : Window
         if (tooBig == 0) return null;
 
         string pages = tooBig == 1 ? "1 page is" : $"{tooBig} pages are";
-        return $"{pages} bigger than its space and not scaled - use a bigger sheet, fewer per sheet, or trim smaller";
+        return $"{pages} too big for its cell - not scaled";
     }
 
     private void Border_Changed(object sender, RoutedEventArgs e) => _ = RefreshAsync();
