@@ -27,6 +27,9 @@ on:
   workflow_dispatch:
 
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: ${{ matrix.runtime }}
@@ -78,6 +81,21 @@ jobs:
           name: installer-${{ matrix.runtime }}
           path: ${{ steps.package.outputs.path }}
           if-no-files-found: error
+
+      # Attach the installer to the GitHub release for this tag, creating the release if
+      # nobody has yet. Uses only the GitHub CLI that is already on the runner.
+      - name: Attach the installer to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $file = "${{ steps.package.outputs.path }}"
+          # The x64 and arm64 jobs run together: whichever gets here first creates the release,
+          # the other one finds it already there and just adds its file.
+          gh release create $tag --title "Open-LeanPrint-PlusTrim $tag" --generate-notes 2>$null
+          gh release upload $tag $file --clobber
 
       # ---------------------------------------------------------------------
       # Once SignPath Foundation has approved the project, the signing step
