@@ -13,9 +13,15 @@ Right-click a job in the job pool and choose **Trim...**
 - **Or trim by hand.** Type how much to cut from the top, bottom, left and right, in millimetres. The dialog shows the page size before and after.
 - **Copies of each page.** Set 2 and every trimmed page is repeated twice, so a 2-up layout fills with copies of the same artwork instead of leaving the second cell empty.
 - **Reset trim.** Right-click the job and choose **Reset trim** to get the page back exactly as it was captured. Trimming always starts from the original, so trimming twice never compounds.
-- **Vector output stays vector.** The trimmed page is drawn from the original page, not rasterised.
+- **Save PDF stays vector.** The trimmed page is drawn from the original page, not rasterised. Printing straight to a printer renders each sheet as a picture (200 DPI), so use Save PDF when you need vector output.
 
 The same trim is applied to every page of the job, and a trimmed job is marked "trimmed" in the pool.
+
+Three more controls sit in the toolbar:
+
+- **Scale to fit** (off by default). Off, every page keeps its true size in millimetres and nothing is scaled, so a 50 mm square stays 50 mm. A page is turned 90 degrees when that is what makes it fit its cell, and a red warning is shown over the preview when a page is still too big for its cell. On, each page is enlarged or reduced to fill its cell, as in the original program.
+- **Landscape** turns the sheet sideways (not used for booklets).
+- **Custom** in the Paper list takes a sheet width and height in millimetres.
 
 ### Example
 
@@ -23,13 +29,13 @@ Two copies of an A5 design that sits in the top-right corner of an A4 capture: a
 
 ## Limits today
 
-- The layout engine still fits each page to its cell, so a trimmed page may be enlarged to fill it. An "actual size, never scale" mode is planned.
-- Paper sizes for the sheet are the original's list. A custom sheet size is planned.
-- A trim belongs to the job in the current session. It is not saved in layout profiles and is lost when the pool is cleared.
+- With Scale to fit off (the default), a page bigger than its cell is not scaled: it overflows its cell and a red warning is shown over the preview. Trim it smaller, use a bigger sheet or fewer pages per sheet, or tick Scale to fit. Ordinary full-page 2-up and 4-up printing needs Scale to fit ticked.
+- Direct printing renders each sheet as a picture at 200 DPI. Use Save PDF for vector output, and set the printer to 100% / Actual size so its driver does not rescale the sheet.
+- A trim belongs to the job in the current session and is lost when the pool is cleared. The trim, Scale to fit, Landscape and Custom size are not saved in layout profiles.
 
 ## Installing
 
-Download the installer from the [Releases page](https://github.com/crazymrzing-prog/Open-LeanPrint-trim/releases). It installs over the original Open-LeanPrint (same product, version 0.4.3), so you do not need to uninstall first. It is not signed with a publicly trusted certificate, so Windows shows an "unknown publisher" warning: choose More info, then Run anyway.
+Download the installer from the [Releases page](https://github.com/crazymrzing-prog/Open-LeanPrint-trim/releases). It replaces the original Open-LeanPrint (same product, version 0.4.4). If Windows says another version of the product is already installed, remove the original under Settings, Apps first and run the installer again. It is not signed with a publicly trusted certificate, so Windows shows an "unknown publisher" warning: choose More info, then Run anyway.
 
 To build it yourself, use the same scripts as the original (see below).
 
