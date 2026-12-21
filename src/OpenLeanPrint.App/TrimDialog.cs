@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -23,8 +23,11 @@ public sealed class TrimDialog : Window
     {
         new("None - use the edge amounts below", 0, 0),
         new("A3", 297, 420),
+        new("A3 half - vertical", 148.5, 420),
         new("A4", 210, 297),
+        new("A4 half - vertical", 105, 297),
         new("A5 (half of A4)", 148, 210),
+        new("A5 half - vertical", 74, 210),
         new("A6 (quarter of A4)", 105, 148),
         new("A7", 74, 105),
         new("A8", 52, 74),

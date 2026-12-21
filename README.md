@@ -7,7 +7,7 @@
 Right-click a job in the job pool and choose **Trim...**
 
 - **Crop to a paper size.** Pick a size and the page is cropped to it, measured from a corner of the page you choose (top left, top right, bottom left, bottom right or centre), in portrait or landscape.
-  - ISO: A3, A4, A5, A6, A7, A8, DL
+  - ISO: A3, A4, A5, A6, A7, A8, DL, and half-sheet strips of A3, A4 and A5 (half the width, full height, for example 105 x 297 mm)
   - US: Letter, Legal, Tabloid (11 x 17 in), Super B (13 x 19 in), Half Letter
   - Photo: 4 x 6 in, 5 x 7 in
 - **Or trim by hand.** Type how much to cut from the top, bottom, left and right, in millimetres. The dialog shows the page size before and after.
