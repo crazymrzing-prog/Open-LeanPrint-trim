@@ -35,7 +35,7 @@ Two copies of an A5 design that sits in the top-right corner of an A4 capture: a
 
 ## Installing
 
-Download the installer from the [Releases page](https://github.com/crazymrzing-prog/Open-LeanPrint-trim/releases). It replaces the original Open-LeanPrint (same product, version 0.4.4). If Windows says another version of the product is already installed, remove the original under Settings, Apps first and run the installer again. It is not signed with a publicly trusted certificate, so Windows shows an "unknown publisher" warning: choose More info, then Run anyway.
+Download the installer from the [Releases page](https://github.com/crazymrzing-prog/Open-LeanPrint-trim/releases). It replaces the original Open-LeanPrint (same product, version 0.4.5). If Windows says another version of the product is already installed, remove the original under Settings, Apps first and run the installer again. It is not signed with a publicly trusted certificate, so Windows shows an "unknown publisher" warning: choose More info, then Run anyway.
 
 To build it yourself, use the same scripts as the original (see below).
 
