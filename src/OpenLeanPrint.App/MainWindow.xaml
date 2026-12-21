@@ -64,6 +64,16 @@
                 <CheckBox x:Name="BorderToggle" Content="Page borders" Click="Border_Changed"
                           ToolTip="Draws a thin frame around every page. Without one, four pages on a sheet with white space between them read as a single crowded page."/>
 
+                <TextBlock Text="Print quality" Style="{StaticResource Label}"
+                           ToolTip="Resolution each sheet is rendered at before it goes to the printer. Higher is sharper but slower and uses more memory. Try 300 first."/>
+                <ComboBox x:Name="QualityBox" Width="140" SelectedIndex="1"
+                          ToolTip="Resolution each sheet is rendered at before it goes to the printer. Higher is sharper but slower and uses more memory. Try 300 first.">
+                    <ComboBoxItem Content="Draft - 150 dpi" Tag="150"/>
+                    <ComboBoxItem Content="Standard - 200 dpi" Tag="200"/>
+                    <ComboBoxItem Content="Fine - 300 dpi" Tag="300"/>
+                    <ComboBoxItem Content="Best - 600 dpi" Tag="600"/>
+                </ComboBox>
+
                 <TextBlock Text="Watermark" Style="{StaticResource Label}"/>
                 <TextBox x:Name="WatermarkBox" Width="120" TextChanged="Debounced_Changed"
                          ToolTip="Text drawn diagonally across every sheet, e.g. DRAFT. Empty means none."/>

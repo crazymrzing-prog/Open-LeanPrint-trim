@@ -203,6 +203,11 @@ public partial class MainWindow : Window
         ShowOnCapture = _showOnCapture,
     };
 
+    /// <summary>The resolution picked in the "Print quality" list; 200 if nothing sensible is chosen.</summary>
+    private int SelectedDpi() =>
+        QualityBox.SelectedItem is ComboBoxItem item && item.Tag is string tag &&
+        int.TryParse(tag, out int dpi) ? dpi : PrintDpi;
+
     private DuplexMode SelectedDuplex() =>
         DuplexBox.SelectedItem is DuplexChoice choice ? choice.Mode : DuplexMode.Default;
 
@@ -1328,7 +1333,7 @@ public partial class MainWindow : Window
             var duplex = SelectedDuplex();
             var report = await Task.Run(() => PdfPrinter.Print(pdf, printer, new PrintOptions
             {
-                Dpi = PrintDpi,
+                Dpi = SelectedDpi(),
                 Duplex = duplex,
                 JobName = _jobs.Count == 1 ? $"Open-LeanPrint - {_jobs[0].Name}" : "Open-LeanPrint",
             }));
