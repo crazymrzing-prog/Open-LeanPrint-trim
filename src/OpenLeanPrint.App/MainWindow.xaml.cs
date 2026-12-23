@@ -1331,9 +1331,10 @@ public partial class MainWindow : Window
         try
         {
             var duplex = SelectedDuplex();
+            int dpi = SelectedDpi();
             var report = await Task.Run(() => PdfPrinter.Print(pdf, printer, new PrintOptions
             {
-                Dpi = SelectedDpi(),
+                Dpi = dpi,
                 Duplex = duplex,
                 JobName = _jobs.Count == 1 ? $"Open-LeanPrint - {_jobs[0].Name}" : "Open-LeanPrint",
             }));
