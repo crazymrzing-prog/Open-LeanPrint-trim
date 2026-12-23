@@ -13,7 +13,7 @@ Right-click a job in the job pool and choose **Trim...**
 - **Or trim by hand.** Type how much to cut from the top, bottom, left and right, in millimetres. The dialog shows the page size before and after.
 - **Copies of each page.** Set 2 and every trimmed page is repeated twice, so a 2-up layout fills with copies of the same artwork instead of leaving the second cell empty.
 - **Reset trim.** Right-click the job and choose **Reset trim** to get the page back exactly as it was captured. Trimming always starts from the original, so trimming twice never compounds.
-- **Save PDF stays vector.** The trimmed page is drawn from the original page, not rasterised. Printing straight to a printer renders each sheet as a picture (200 DPI by default), so use Save PDF when you need vector output.
+- **Save PDF stays vector.** The trimmed page is drawn from the original page, not rasterised. Printing straight to a printer renders each sheet as a picture (300 DPI by default), so use Save PDF when you need vector output.
 
 The same trim is applied to every page of the job, and a trimmed job is marked "trimmed" in the pool.
 
@@ -22,7 +22,7 @@ Four more controls sit in the toolbar:
 - **Scale to fit** (off by default). Off, every page keeps its true size in millimetres and nothing is scaled, so a 50 mm square stays 50 mm. A page is turned 90 degrees when that is what makes it fit its cell, and a red warning is shown over the preview when a page is still too big for its cell. On, each page is enlarged or reduced to fill its cell, as in the original program.
 - **Landscape** turns the sheet sideways (not used for booklets).
 - **Custom** in the Paper list takes a sheet width and height in millimetres.
-- **Print quality** sets the resolution each sheet is rendered at when printing straight to a printer: 150, 200 (the default), 300 or 600 dpi. Higher is sharper but slower and uses more memory.
+- **Print quality** sets the resolution each sheet is rendered at when printing straight to a printer: 150, 200, 300 (the default) or 600 dpi. Higher is sharper but slower and uses more memory.
 
 ### Example
 
@@ -31,7 +31,7 @@ Two copies of an A5 design that sits in the top-right corner of an A4 capture: a
 ## Limits today
 
 - With Scale to fit off (the default), a page bigger than its cell is not scaled: it overflows its cell and a red warning is shown over the preview. Trim it smaller, use a bigger sheet or fewer pages per sheet, or tick Scale to fit. Ordinary full-page 2-up and 4-up printing needs Scale to fit ticked.
-- Direct printing renders each sheet as a picture (200 dpi unless you pick another Print quality). Use Save PDF for vector output, and set the printer to 100% / Actual size so its driver does not rescale the sheet.
+- Direct printing renders each sheet as a picture (300 dpi unless you pick another Print quality). Use Save PDF for vector output, and set the printer to 100% / Actual size so its driver does not rescale the sheet.
 - A trim belongs to the job in the current session and is lost when the pool is cleared. The trim, Scale to fit, Landscape and Custom size are not saved in layout profiles.
 
 ## Installing
